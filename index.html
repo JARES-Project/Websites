@@ -45,7 +45,7 @@ button:hover{background:var(--accent);color:var(--paper)}
 .letterpage p{margin:.5em 0}
 .sign{text-align:center;color:var(--accent);white-space:pre-line}
 .photopage{background:var(--card);display:flex;align-items:center;justify-content:center}
-.photopage img{display:block;width:100%;height:auto;max-height:78vh;max-height:78dvh;object-fit:auto}
+.photopage img{display:block;width:100%;height:auto;max-height:78vh;max-height:78dvh;object-fit:contain}
 .ctrl{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
 .round{width:44px;height:44px;padding:0;font-size:1.4rem;line-height:1;flex:none}
 
@@ -53,7 +53,7 @@ button:hover{background:var(--accent);color:var(--paper)}
 .car{position:relative;aspect-ratio:4/3;max-height:80vh;max-height:80dvh;margin:0 auto;border-radius:8px;overflow:hidden;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.18);touch-action:pan-y}
 .car .track{height:100%}
 .slide{flex:0 0 100%;height:100%;position:relative;display:grid;place-items:center;color:#fff}
-.slide img{width:100%;height:100%;object-fit:auto}
+.slide img{width:100%;height:100%;object-fit:contain}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;background:rgba(0,0,0,.35);color:#fff;border-color:transparent}
 .prev{left:8px}.next{right:8px}
 #pdots{margin-top:14px}
@@ -103,9 +103,10 @@ footer{opacity:.75;padding-bottom:60px}
 var CONFIG = {
   introTitle:  "For you",
   letterTitle: "A letter for you",
-  footerText:  "I love you.",
+  footerText:  "I LOVE YOU",
 
   // LETTER AREA: pages shown in order, as a carousel.
+  // She moves between pages with the arrows, the dots, or by swiping.
   // type "letter" = text page (each string is a paragraph)
   // type "photo"  = picture page (src = image file, leave "" for a blue placeholder)
   // Add, remove or reorder pages however you like.
@@ -148,21 +149,12 @@ signature:["May I be your girlfriend?"]},
 
   ],
 
-  // How long each page stays before moving on (seconds).
-  // Letter pages get more time so she can read them.
-  photoPageSeconds: 5,
-
   // PHOTO CAROUSEL (the "Our moments" section).
-  // Leave the list empty [] to hide this section.
+  // This one still moves by itself. Leave the list empty [] to hide this section.
   photos: [
-    { src: "pics/1.jpg", caption: "" },
-    { src: "pics/2.jpg", caption: "" },
-    { src: "pics/3.jpg", caption: "" },
-    { src: "pics/4.jpg", caption: "" },
-    { src: "pics/5.jpg", caption: "" },
-    { src: "pics/6.jpg", caption: "" },
-    { src: "pics/7.jpg", caption: "" },
-    
+    { src: "photos/1.jpg", caption: "The day we met" },
+    { src: "photos/2.jpg", caption: "Our first trip together" },
+    { src: "photos/3.jpg", caption: "Your favorite smile" }
   ],
   autoplaySeconds: 5,
 
@@ -181,7 +173,9 @@ signature:["May I be your girlfriend?"]},
   $("#footerText").textContent=C.footerText;
   document.title=C.introTitle;
 
-  /* generic carousel. o.fit = container height follows the current slide */
+  /* generic carousel.
+     o.fit  = container height follows the current slide
+     o.auto = false turns off automatic advancing */
   function carousel(o){
     var idx=0,timer,n=o.count,x0=null;
     for(var i=0;i<n;i++)(function(i){
@@ -199,7 +193,7 @@ signature:["May I be your girlfriend?"]},
       [].forEach.call(o.dots.children,function(b,k){b.className=k===idx?"on":""});
       refit();
       clearTimeout(timer);
-      timer=setTimeout(function(){go(idx+1)},o.delay(idx)*1000);
+      if(o.auto!==false)timer=setTimeout(function(){go(idx+1)},o.delay(idx)*1000);
     }
     o.prev.onclick=function(){go(idx-1)};
     o.next.onclick=function(){go(idx+1)};
@@ -215,7 +209,7 @@ signature:["May I be your girlfriend?"]},
 
   var gradients=["linear-gradient(135deg,#2b8fd1,#9fd8f7)","linear-gradient(135deg,#3f6fb5,#8ec9ee)","linear-gradient(135deg,#4aa8d8,#bfe6f7)","linear-gradient(135deg,#2a4f8f,#5bb8ec)"];
 
-  /* letter / picture / letter carousel */
+  /* letter / picture / letter carousel (manual only) */
   var lt=$("#ltrack"),letterCar;
   C.pages.forEach(function(p,k){
     var d=document.createElement("div");d.className="lslide";
@@ -237,7 +231,7 @@ signature:["May I be your girlfriend?"]},
   });
   letterCar=carousel({
     track:lt,dots:$("#ldots"),prev:$("#lprev"),next:$("#lnext"),area:$("#lcar"),count:C.pages.length,fit:true,
-    delay:function(i){return C.pages[i].type==="photo"?C.photoPageSeconds:C.letterPageSeconds}
+    auto:false
   });
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){letterCar.refit()});
 
