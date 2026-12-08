@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Letter For You</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap">
+<style>
+:root{--bg:#e8f5fd;--ink:#12344f;--accent:#2b8fd1;--paper:#f8fcff;--soft:#b5daf1;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0e2236;--ink:#e3f2fc;--accent:#6cc3f5;--paper:#1a3550;--soft:#33587a;--card:#163048}}
+*{box-sizing:border-box}
+html,body{margin:0;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(17px,2.4vw + 11px,20px);min-height:100vh;overflow-x:hidden;overflow-wrap:break-word;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+section{max-width:720px;margin:0 auto;padding:clamp(28px,6vw,48px) clamp(12px,4vw,20px);text-align:center}
+h1,h2{font-weight:500;margin:0 0 .4em}
+h1{font-size:clamp(2.4rem,9vw,4rem);font-style:italic}
+h2{font-size:clamp(1.4rem,5vw,1.7rem);font-style:italic}
+img{max-width:100%}
+button{font:inherit;cursor:pointer;border:1.5px solid var(--accent);background:transparent;color:var(--accent);padding:.55em 1.3em;border-radius:999px;-webkit-tap-highlight-color:transparent}
+button:hover{background:var(--accent);color:var(--paper)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* envelope */
+#intro{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.env{position:relative;width:min(300px,78vw);height:min(200px,52vw);background:var(--accent);border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.25);cursor:pointer;border:0;padding:0;transition:transform .3s}
+.env:hover{transform:translateY(-4px);background:var(--accent)}
+.env::before,.env::after{content:"";position:absolute;inset:0;background:var(--accent);filter:brightness(.88);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.env::after{filter:brightness(1.08);clip-path:polygon(0 100%,50% 45%,100% 100%)}
+.seal{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-14px 0 0 -23px;border-radius:50%;background:#1b6aa5;z-index:2;display:grid;place-items:center;color:#e0f2fe;font-size:22px}
+#main{display:none}
+#main.show{display:block}
+
+/* shared carousel pieces */
+.track{display:flex;transition:transform .6s ease}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:100%}
+.dots button{width:11px;height:11px;padding:0;border-radius:50%}
+.dots button.on{background:var(--accent)}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-style:italic;font-size:1.1rem}
+
+/* letter carousel (letter, picture, letter): height follows the current page */
+.lcar{overflow:hidden;border-radius:6px;background:var(--paper);border:1px solid var(--soft);box-shadow:0 10px 30px rgba(0,0,0,.12);touch-action:pan-y;transition:height .4s ease}
+.lcar .track{align-items:flex-start}
+.lslide{flex:0 0 100%;min-width:0;position:relative}
+.letterpage{padding:clamp(20px,5vw,36px) clamp(16px,4.5vw,28px);text-align:left;font-family:Caveat,"Segoe Script",cursive;font-size:clamp(1.25rem,4.6vw,1.7rem);line-height:1.5}
+.letterpage p{margin:.5em 0}
+.sign{text-align:center;color:var(--accent);white-space:pre-line}
+.photopage{background:var(--card);display:flex;align-items:center;justify-content:center}
+.photopage img{display:block;width:100%;height:auto;max-height:78vh;max-height:78dvh;object-fit:auto}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.round{width:44px;height:44px;padding:0;font-size:1.4rem;line-height:1;flex:none}
+
+/* photo carousel */
+.car{position:relative;aspect-ratio:4/3;max-height:80vh;max-height:80dvh;margin:0 auto;border-radius:8px;overflow:hidden;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.18);touch-action:pan-y}
+.car .track{height:100%}
+.slide{flex:0 0 100%;height:100%;position:relative;display:grid;place-items:center;color:#fff}
+.slide img{width:100%;height:100%;object-fit:auto}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;background:rgba(0,0,0,.35);color:#fff;border-color:transparent}
+.prev{left:8px}.next{right:8px}
+#pdots{margin-top:14px}
+#music{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:5;background:var(--bg);padding:.4em 1em;font-size:.9rem}
+footer{opacity:.75;padding-bottom:60px}
+@media (max-width:480px){.cap{font-size:1rem;padding:26px 12px 10px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button id="music" hidden aria-pressed="true">Music on</button>
+
+<section id="intro">
+  <h1 id="introTitle"></h1>
+  <button class="env" id="open" aria-label="Open the letter"><span class="seal">&hearts;</span></button>
+  <p>Tap the envelope to open it.</p>
+</section>
+
+<div id="main">
+  <section>
+    <h2 id="letterTitle"></h2>
+    <div class="lcar" id="lcar"><div class="track" id="ltrack"></div></div>
+    <div class="ctrl">
+      <button class="round" id="lprev" aria-label="Previous page">&lsaquo;</button>
+      <div class="dots" id="ldots"></div>
+      <button class="round" id="lnext" aria-label="Next page">&rsaquo;</button>
+    </div>
+  </section>
+
+  <section id="photoSection">
+    <h2 id="photoTitle"></h2>
+    <div class="car" id="car">
+      <div class="track" id="track"></div>
+      <button class="nav prev" id="prev" aria-label="Previous photo">&lsaquo;</button>
+      <button class="nav next" id="next" aria-label="Next photo">&rsaquo;</button>
+    </div>
+    <div class="dots" id="pdots"></div>
+  </section>
+
+  <footer><section id="footerText"></section></footer>
+</div>
+
+<script>
+/* =====================================================
+   EDIT THIS PART ONLY
+   ===================================================== */
+var CONFIG = {
+  introTitle:  "For you",
+  letterTitle: "A letter for you",
+  photoTitle:  "Our moments",
+  footerText:  "I love you. Thank you for being you.",
+
+  // LETTER AREA: pages shown in order, as a carousel.
+  // type "letter" = text page (each string is a paragraph)
+  // type "photo"  = picture page (src = image file, leave "" for a blue placeholder)
+  // Add, remove or reorder pages however you like.
+  pages: [
+
+{ type: "letter",
+      text: [ "The concept of love may differ from one person's perspective. for some, it may be easy but for others it can be difficult to understand or even harder to express. just like physics, love has its own principle that helps to understand how things work. perhaps love, can be understood through the law that governs our universe.",
+             "Newton's first law of motion states that an object at rest, remains at rest unless acted upon by an external force. Perhaps love begins the same way. Sometimes, all it takes is one person to become the reason for a once still heart begins to move once again. the reason for a doubtful heart begins to trust again.",
+            "your the external force, but not to make things unbalanced but to change things for the better. "]},
+
+{ type: "photo", src: "photos/1.PNG", caption: "" },
+
+     { type: "letter",
+      text: [ "Newton's second law of motion is simply the F = ma, it states that the greater the force applied, the greater its acceleration.",
+             "I had walls and limitations that I built to protect myself. I kept reminding myself not to get too attached and not to get too excited about you, about us. But what you've shown me was greater than the walls I had built or you simply applied a force strong enough to make me accelerate, to slowly lower my walls and allow myself to feel things I once hesitated to feel.",
+            "if there's one thing I've learned, it's that I don't always have to resist every force that comes my way, but sometimes, there are forces worth allowing into our lives, and you're one of them bani."]},
+
+    { type: "photo", src: "photos/2.PNG", caption: "" },
+
+{ type: "letter",
+      text: [ "Newton's Third Law of Motion simply says that for every action, there is an equal and opposite reaction.",
+      "wala na akong masabi hahaha, but seriously, for every action you've shown me, my first instinct was always to give in and just let myself fall for you. but because of my past experiences, I learned to hold back. I'd rather do the opposite of what I actually wanted, hindi dahil I didn't feel the same way, but because I was afraid of what might happen. but this time I know it's different. this time, I don't want my past experiences to dictate how I respond to the love you're showing me, I want to meet your efforts with my own, your affection with mine, and your sincerity with the same sincerity.",
+      "but just like Newton's third law, love has equal and opposite reactions. two people responding to each other's love with the equal willingness to stay, risk, and choose one another despite the opposite reactions, thoughts, and perspective."]},
+
+    { type: "photo", src: "photos/3.PNG", caption: "" }, { type: "photo", src: "photos/4.PNG", caption: "" },
+
+
+{ type: "letter",
+      text: [ "When did I know that I fell for you? I didn't, I just felt that I was holding back. despite the risk and uncertainty of a lot of situations around us, I become certain about you.",
+      "when I opened up to you about my mom's cheating issue, how homophobic my family is, when I thought I would lose my dad, when I failed my major, how messed up my past was. every time I become vulnerable to you, you always make me feel safe. even in the most chaotic event in my life, you're sitting right there with me even if it's on the other side of the line."]},
+      
+    { type: "photo", src: "photos/5.PNG", caption: "" },
+
+{ type: "letter",
+text:["it's too early and we're too young to promise forever, but if you choose to walk this life with me, I will give you every ounce of love that I have."]},    
+    { type: "photo", src: "photos/6.PNG", caption: "" },
+
+{ type: "letter",
+signature:["May I be your girlfriend?"]},    
+
+  ],
+
+  // How long each page stays before moving on (seconds).
+  // Letter pages get more time so she can read them.
+  letterPageSeconds: 15,
+  photoPageSeconds: 5,
+
+  // PHOTO CAROUSEL (the "Our moments" section).
+  // Leave the list empty [] to hide this section.
+  photos: [
+    { src: "pics/1.jpg", caption: "" },
+    { src: "pics/2.jpg", caption: "" },
+    { src: "pics/3.jpg", caption: "" },
+    { src: "pics/4.jpg", caption: "" },
+    { src: "pics/5.jpg", caption: "" },
+    { src: "pics/6.jpg", caption: "" },
+    { src: "pics/7.jpg", caption: "" },
+    
+  ],
+  autoplaySeconds: 5,
+
+  // Music file next to this HTML file. Use "" for the built-in melody.
+  music: "music/music.mp3"
+};
+/* ===================================================== */
+
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var C=CONFIG;
+
+  $("#introTitle").textContent=C.introTitle;
+  $("#letterTitle").textContent=C.letterTitle;
+  $("#photoTitle").textContent=C.photoTitle;
+  $("#footerText").textContent=C.footerText;
+  document.title=C.introTitle;
+
+  /* generic carousel. o.fit = container height follows the current slide */
+  function carousel(o){
+    var idx=0,timer,n=o.count,x0=null;
+    for(var i=0;i<n;i++)(function(i){
+      var b=document.createElement("button");b.setAttribute("aria-label","Slide "+(i+1));
+      b.onclick=function(){go(i)};o.dots.appendChild(b);
+    })(i);
+    function refit(){
+      if(!o.fit)return;
+      var s=o.track.children[idx];
+      o.area.style.height=(s&&s.offsetHeight)?s.offsetHeight+"px":"";
+    }
+    function go(i){
+      idx=(i+n)%n;
+      o.track.style.transform="translateX(-"+idx*100+"%)";
+      [].forEach.call(o.dots.children,function(b,k){b.className=k===idx?"on":""});
+      refit();
+      clearTimeout(timer);
+      timer=setTimeout(function(){go(idx+1)},o.delay(idx)*1000);
+    }
+    o.prev.onclick=function(){go(idx-1)};
+    o.next.onclick=function(){go(idx+1)};
+    o.area.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});
+    o.area.addEventListener("touchend",function(e){
+      if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;
+      if(Math.abs(dx)>40)go(idx+(dx<0?1:-1));x0=null;
+    });
+    window.addEventListener("resize",refit);
+    window.addEventListener("orientationchange",function(){setTimeout(refit,200)});
+    return {start:function(){go(0)},refit:refit};
+  }
+
+  var gradients=["linear-gradient(135deg,#2b8fd1,#9fd8f7)","linear-gradient(135deg,#3f6fb5,#8ec9ee)","linear-gradient(135deg,#4aa8d8,#bfe6f7)","linear-gradient(135deg,#2a4f8f,#5bb8ec)"];
+
+  /* letter / picture / letter carousel */
+  var lt=$("#ltrack"),letterCar;
+  C.pages.forEach(function(p,k){
+    var d=document.createElement("div");d.className="lslide";
+    if(p.type==="photo"){
+      d.className+=" photopage";
+      if(p.src){
+        var im=document.createElement("img");im.src=p.src;im.alt=p.caption||"";
+        im.addEventListener("load",function(){if(letterCar)letterCar.refit()});
+        d.appendChild(im);
+      }else{d.style.background=gradients[k%gradients.length];d.style.minHeight="260px"}
+      if(p.caption){var c=document.createElement("div");c.className="cap";c.textContent=p.caption;d.appendChild(c)}
+    }else{
+      var w=document.createElement("div");w.className="letterpage";
+      (p.text||[]).forEach(function(t){var q=document.createElement("p");q.textContent=t;w.appendChild(q)});
+      if(p.signature){var s=document.createElement("p");s.className="sign";s.textContent=p.signature;w.appendChild(s)}
+      d.appendChild(w);
+    }
+    lt.appendChild(d);
+  });
+  letterCar=carousel({
+    track:lt,dots:$("#ldots"),prev:$("#lprev"),next:$("#lnext"),area:$("#lcar"),count:C.pages.length,fit:true,
+    delay:function(i){return C.pages[i].type==="photo"?C.photoPageSeconds:C.letterPageSeconds}
+  });
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){letterCar.refit()});
+
+  /* photo carousel (hidden when the photos list is empty) */
+  var photoCar=null;
+  if(C.photos.length){
+    var pt=$("#track");
+    C.photos.forEach(function(sl){
+      var d=document.createElement("div");d.className="slide";
+      if(sl.src){var im=document.createElement("img");im.src=sl.src;im.alt=sl.caption||"";d.appendChild(im)}
+      if(sl.caption){var c=document.createElement("div");c.className="cap";c.textContent=sl.caption;d.appendChild(c)}
+      pt.appendChild(d);
+    });
+    photoCar=carousel({
+      track:pt,dots:$("#pdots"),prev:$("#prev"),next:$("#next"),area:$("#car"),count:C.photos.length,
+      delay:function(){return C.autoplaySeconds}
+    });
+  }else{
+    $("#photoSection").style.display="none";
+  }
+
+  /* built-in melody (used only if CONFIG.music is empty or fails to load) */
+  var ctx,master,step=0,seq;
+  var chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+  function tone(f,t,dur,vol,type){
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);
+  }
+  function tick(){
+    var c=chords[Math.floor(step/8)%4],n=step%8,t=ctx.currentTime+.05;
+    if(n===0)c.forEach(function(f){tone(f/2,t,4.2,.05,"sine")});
+    tone(c[[0,1,2,1,2,1,0,1][n]]*2,t,1.4,.07,"triangle");
+    step++;
+  }
+  function startSynth(){
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      if(!master){master=ctx.createGain();master.gain.value=.7;
+        var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1800;
+        master.connect(lp);lp.connect(ctx.destination)}
+      ctx.resume();clearInterval(seq);tick();seq=setInterval(tick,550);
+    }catch(e){}
+  }
+
+  /* music control */
+  var audio=null,on=true;
+  if(C.music){
+    audio=new Audio(C.music);audio.loop=true;
+    audio.onerror=function(){audio=null;if(on)startSynth()};
+  }
+  function play(){
+    if(audio){audio.play().catch(function(){startSynth()})}
+    else startSynth();
+  }
+  function stop(){
+    clearInterval(seq);
+    if(audio)audio.pause();
+    if(ctx)ctx.suspend();
+  }
+  var mb=$("#music");
+  mb.onclick=function(){
+    on=!on;mb.setAttribute("aria-pressed",on);mb.textContent=on?"Music on":"Music off";
+    on?play():stop();
+  };
+
+  /* open envelope */
+  $("#open").onclick=function(){
+    $("#intro").style.display="none";
+    $("#main").className="show";
+    mb.hidden=false;window.scrollTo(0,0);
+    letterCar.start();
+    if(photoCar)photoCar.start();
+    play();
+  };
+})();
+</script>
+</body>
+</html>
