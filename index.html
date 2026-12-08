@@ -285,4 +285,43 @@ signature:["May I be your girlfriend?"]},
     try{
       ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
       if(!master){master=ctx.createGain();master.gain.value=.7;
-        var lp=ctx.createBiquadFilter();lp.type="lowpass";
+        var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1800;
+        master.connect(lp);lp.connect(ctx.destination)}
+      ctx.resume();clearInterval(seq);tick();seq=setInterval(tick,550);
+    }catch(e){}
+  }
+
+  /* music control */
+  var audio=null,on=true;
+  if(C.music){
+    audio=new Audio(C.music);audio.loop=true;
+    audio.onerror=function(){audio=null;if(on)startSynth()};
+  }
+  function play(){
+    if(audio){audio.play().catch(function(){startSynth()})}
+    else startSynth();
+  }
+  function stop(){
+    clearInterval(seq);
+    if(audio)audio.pause();
+    if(ctx)ctx.suspend();
+  }
+  var mb=$("#music");
+  mb.onclick=function(){
+    on=!on;mb.setAttribute("aria-pressed",on);mb.textContent=on?"Music on":"Music off";
+    on?play():stop();
+  };
+
+  /* open envelope */
+  $("#open").onclick=function(){
+    $("#intro").style.display="none";
+    $("#main").className="show";
+    mb.hidden=false;window.scrollTo(0,0);
+    letterCar.start();
+    if(photoCar)photoCar.start();
+    play();
+  };
+})();
+</script>
+</body>
+</html>
